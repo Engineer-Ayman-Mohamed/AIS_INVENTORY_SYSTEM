@@ -1,159 +1,80 @@
 # AIS Inventory Management and Valuation System
 
 > **Accounting Information Systems (AIS)**  
-> **Architecture:** FastAPI Backend, Neon Serverless PostgreSQL, HTML5 Single-Page Interface, Docker Containerization
+> **Architecture:** Modular Python Terminal Application, SQLAlchemy ORM, Neon Serverless PostgreSQL (SQLite Fallback)
 
 ---
 
 ## 1. Executive Summary
 
-The AIS Inventory Management and Valuation System is an application designed to operationalize the fundamental Accounting Information System (AIS) cycle:
+The AIS Inventory Management and Valuation System is a simple, modular Python terminal application operationalizing the Accounting Information System (AIS) cycle:
 
 $$\text{Input} \longrightarrow \text{Processing} \longrightarrow \text{Output} \longrightarrow \text{Control}$$
 
-The system provides real-time perpetual inventory tracking, multi-method valuation (FIFO, Weighted Average Cost, and LIFO), automated replenishment triggers, and internal controls tailored for financial audit readiness.
+The application is split into **5 separated presentation modules** orchestrated from `main.py`, with bilingual (English and Arabic) technical guides in `docs/`.
 
 ---
 
-## 2. Core Functional Modules
+## 2. Five-Part Team Structure
 
-- **Item Master Management:** Central catalog for Stock Keeping Units (SKUs), maintaining reorder thresholds, units of measure, live stock quantities, and moving average unit costs. Prohibits deletion of records with historical ledger activity.
-  
-- **Goods In (Purchases):** Records inventory acquisitions, updates dynamic Weighted Average Cost (WAC) upon receipt, and instantiates distinct historical Cost Layers for perpetual allocation.
-  
-- **Goods Out (Sales):** Records inventory dispatches, calculates perpetual Cost of Goods Sold (COGS) across FIFO, WAC, and LIFO methods, depresses active cost layers, and strictly enforces the **No Negative Inventory** rule.
-  
-- **Valuation and Financial Reporting Engine:** Generates real-time financial statements with dynamic toggles between cost-flow assumptions (FIFO, WAC, LIFO) and tracking systems (Perpetual vs. Periodic), complete with IAS 2.1.9 regulatory compliance disclosures.
-  
-- **Internal Controls and Managerial Oversight:** Implements automated reorder alerts, Pareto ABC inventory classification (80/15/5 rule), physical count reconciliation with an automated **2.0% tolerance threshold**, and an immutable chronological audit trail.
-  
-- **Executive Dashboard:** Presents operational Key Performance Indicators (KPIs), financial margins, inventory turnover, Days Sales in Inventory (DSI), and comparative visual analytics.
+| Part | Module File(s) | Scope | Bilingual Documentation |
+| :--- | :--- | :--- | :--- |
+| **Part 1** | `main.py`, `db.py`, `cli.py`, `seed_data.py`, `dashboard.py` | System Architecture, Database & Executive Dashboard | [docs/part1_dashboard.md](docs/part1_dashboard.md) |
+| **Part 2** | `items.py` | Item Master Catalog, Cost Layers & Deletion Protection | [docs/part2_items.md](docs/part2_items.md) |
+| **Part 3** | `transactions.py` | Goods In (Purchases) & Goods Out (Sales / No Negative Stock) | [docs/part3_transactions.md](docs/part3_transactions.md) |
+| **Part 4** | `accounting.py`, `valuation.py` | FIFO / WAC / LIFO Valuation Engine & Financial Reports | [docs/part4_valuation.md](docs/part4_valuation.md) |
+| **Part 5** | `controls.py` | Reorder Alerts, ABC Classification, 2% Reconciliation & Audit Trail | [docs/part5_controls.md](docs/part5_controls.md) |
+
+See [docs/INDEX.md](docs/INDEX.md) for the complete English and Arabic presentation guide.
 
 ---
 
-## 3. Internal Controls Compliance Matrix
-
-The system implements nine internal accounting controls aligned with standard AIS principles:
-
-| Number | Control Rule | Technical Implementation |
-| :---: | :--- | :--- |
-| **1** | **Input Validation** | Rejects zero, negative, or malformed numeric inputs at the schema layer before transaction processing. |
-| **2** | **No Negative Inventory** | Sales transactions exceeding physical on-hand stock are rejected with an explicit HTTP 400 error. |
-| **3** | **Referential Integrity** | Prohibits deletion of Item Master records that have associated purchase, sale, or audit records. |
-| **4** | **Unique Item Codes** | Enforces a case-insensitive unique database index across all product SKUs. |
-| **5** | **Immutable Audit Trail** | Every master data change, acquisition, sale, and reconciliation is logged permanently with an operator stamp and UTC timestamp. |
-| **6** | **2% Reconciliation Tolerance** | Flags physical count discrepancies exceeding 2.0% of book value for mandatory audit investigation. |
-| **7** | **ABC Classification** | Automatically categorizes inventory into Classes A, B, and C based on cumulative usage value to guide control stringency. |
-| **8** | **Automated Replenishment** | Triggers low-stock alerts immediately when current on-hand units fall to or below the reorder point. |
-| **9** | **User Provenance Stamping** | All transaction and audit logs capture user provenance for end-to-end accountability. |
-
----
-
-## 4. Technical Architecture
-
-- **Backend Framework:** Python 3.12+, FastAPI, SQLAlchemy 2.0 ORM, Pydantic 2.
-- **Database Engine:** Neon Serverless PostgreSQL with SSL connection pooling; automatic zero-configuration SQLite fallback for offline development.
-- **Frontend Layer:** Responsive single-page interface built with HTML5, CSS3, JavaScript, and Chart.js.
-- **Containerization:** Production-ready Docker container and Docker Compose orchestration.
-
----
-
-## 5. Repository Structure
+## 3. Repository Structure
 
 ```text
 AIS_INVENTORY_SYSTEM/
-|-- docs/                          # Comprehensive technical and architectural documentation
-|   |-- INDEX.md                   # Documentation index and architecture workflow diagram
-|   |-- ARCHITECTURE.md            # System specification and entity-relationship diagrams
-|   |-- config.md                  # Settings and database URL normalization
-|   |-- database.md                # Connection pooling and session lifecycle
-|   |-- models.md                  # SQLAlchemy ORM entity models
-|   |-- schemas.md                 # Pydantic request and response schemas
-|   |-- accounting.md              # Mathematical valuation engine and algorithms
-|   |-- main.py                    # ASGI application root and lifecycles
-|   |-- router_*.md                # Specialized documentation for each API router
-|   |-- seed_data.md               # Seeder script specification
-|   `-- AIS_PROJECT_BRIEF.pdf      # Project requirements brief
-|-- app/
-|   |-- __init__.py
-|   |-- main.py                    # FastAPI root application
-|   |-- config.py                  # Environment configuration
-|   |-- database.py                # Database connection and session factory
-|   |-- models.py                  # Relational database models
-|   |-- schemas.py                 # Request and response models
-|   |-- accounting.py              # Accounting calculation engine
-|   `-- routers/
-|       |-- dashboard.py           # Executive KPIs and chart endpoints
-|       |-- items.py               # Item Master catalog operations
-|       |-- goods_in.py            # Goods In purchases and cost layer creation
-|       |-- goods_out.py           # Goods Out sales and perpetual COGS
-|       |-- valuation.py           # Financial valuation reports and comparisons
-|       `-- controls.py            # Reorder alerts, ABC analysis, reconciliations, audit trail
-|-- static/                        # Client-side user interface
-|   |-- index.html                 # Executive dashboard single-page application
-|   |-- css/style.css              # Application styling
-|   `-- js/                        # Application controllers and Chart.js integration
-|-- Dockerfile                     # Multi-stage production container specification
-|-- docker-compose.yml             # Container orchestration
-|-- seed_data.py                   # Demonstration dataset initializer
-|-- pyproject.toml                 # Project metadata and dependencies
-|-- requirements.txt               # Pinned package requirements
-`-- README.md                      # Primary project readme
+|-- main.py                  # Main menu orchestrator running all 5 modules
+|-- dashboard.py             # Part 1: Executive Dashboard & KPIs
+|-- items.py                 # Part 2: Item Master & Cost Layers
+|-- transactions.py          # Part 3: Goods In & Goods Out
+|-- valuation.py             # Part 4: Valuation Reports & Comparison
+|-- controls.py              # Part 5: Alerts, ABC, Reconciliation & Audit Trail
+|-- db.py                    # Neon PostgreSQL / SQLite engine & ORM models
+|-- accounting.py            # FIFO, WAC, LIFO, ABC & variance formulas
+|-- cli.py                   # Shared terminal input & table formatting helpers
+|-- seed_data.py             # Sample dataset seeder
+|-- docs/
+|   |-- INDEX.md             # Master English & Arabic team guide
+|   |-- part1_dashboard.md   # Part 1 explanation (EN & AR)
+|   |-- part2_items.md       # Part 2 explanation (EN & AR)
+|   |-- part3_transactions.md# Part 3 explanation (EN & AR)
+|   |-- part4_valuation.md   # Part 4 explanation (EN & AR)
+|   |-- part5_controls.md    # Part 5 explanation (EN & AR)
+|   `-- AIS_PROJECT_BRIEF.pdf
+|-- .env.example             # Database configuration template
+|-- pyproject.toml           # Project dependencies
+|-- requirements.txt         # Package requirements
+`-- README.md                # Project overview
 ```
-
-For detailed technical analysis of individual core modules, refer to the [Documentation Index](docs/INDEX.md).
 
 ---
 
-## 6. Installation and Execution
+## 4. Setup and Execution
 
-### Local Development
-
-1. **Clone the repository and enter directory:**
-   ```bash
-   git clone https://github.com/Engineer-Ayman-Mohamed/AIS_INVENTORY_SYSTEM.git
-   cd AIS_INVENTORY_SYSTEM
-   ```
-
-2. **Install dependencies:**
-   Using `uv`:
-   ```bash
-   uv sync
-   ```
-   Or standard `pip`:
+1. **Install dependencies:**
    ```bash
    pip install -r requirements.txt
    ```
 
-3. **Configure database credentials (optional):**
-   Copy `.env.example` to `.env` to configure Neon Serverless PostgreSQL:
-   ```env
-   DATABASE_URL=postgresql://[user]:[password]@[neon-host]/[database]?sslmode=require
-   ```
-   If omitted, the system operates on the local SQLite fallback database (`ais_inventory.db`).
+2. **Configure database (optional):**
+   Copy `.env.example` to `.env` and set `DATABASE_URL` for Neon PostgreSQL. If omitted, the application runs automatically on local SQLite (`ais_inventory.db`).
 
-4. **Seed sample demonstration data:**
+3. **Seed sample data (optional):**
    ```bash
    python seed_data.py
    ```
 
-5. **Start the API service:**
+4. **Run the terminal application:**
    ```bash
-   python -m uvicorn app.main:app --reload --port 8000
+   python main.py
    ```
-
-6. **Access endpoints:**
-   - User Interface: [http://localhost:8000](http://localhost:8000)
-   - Interactive OpenAPI Documentation: [http://localhost:8000/docs](http://localhost:8000/docs)
-
----
-
-### Docker Deployment
-
-Run the system in a containerized environment using Docker Compose:
-
-```bash
-docker compose up --build
-```
-
-The application will be accessible at [http://localhost:8000](http://localhost:8000).
